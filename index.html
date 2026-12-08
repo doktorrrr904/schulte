@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Таблица Шульте</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: бланк психодиагностики. Холодная бумага, синие чернила, красный только для Горбова и ошибок. Одна колонка, доска квадратная, навигация снизу на телефоне и сверху на компьютере. */
+:root{--bg:#EDF0F4;--surface:#FFFFFF;--ink:#141C26;--muted:#566272;--line:#C6CED8;--soft:#E2E7EE;--accent:#2547C9;--accent-ink:#FFFFFF;--red:#C42B1A;--good:#16774A;--warn:#A2640A;--font:'Geologica',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F141A;--surface:#17202A;--ink:#E8EDF3;--muted:#94A1B1;--line:#2A3644;--soft:#1F2A36;--accent:#86A2FF;--accent-ink:#0F141A;--red:#FF7F6B;--good:#62D49C;--warn:#E8B65E}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F141A;--surface:#17202A;--ink:#E8EDF3;--muted:#94A1B1;--line:#2A3644;--soft:#1F2A36;--accent:#86A2FF;--accent-ink:#0F141A;--red:#FF7F6B;--good:#62D49C;--warn:#E8B65E}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance}button{font-family:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:680px;margin:0 auto;padding:10px 16px 92px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.1;margin:0}
+.brand small{display:block;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line)}
+.tabs button{appearance:none;border:0;border-top:3px solid transparent;background:none;color:var(--muted);font:600 14px var(--font);padding:14px 4px 16px;margin-top:-1px;cursor:pointer}
+.tabs button[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
+@media (min-width:720px){.app{padding-bottom:48px}.tabs{position:static;display:flex;gap:2px;background:none;border:0}.tabs button{padding:8px 14px;border-top:0;border-bottom:3px solid transparent;margin:0}.tabs button[aria-current="page"]{border-bottom-color:var(--accent)}}
+</style>
+<div class="app">
+<header class="top">
+  <h1 class="brand">Таблица Шульте<small>тренажёр внимания</small></h1>
+  <nav class="tabs" aria-label="Разделы">
+    <button type="button" data-view="play" aria-current="page">Тренировка</button>
+    <button type="button" data-view="stats">Статистика</button>
+    <button type="button" data-view="help">Справка</button>
+  </nav>
+</header>
+
+<style>
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.lbl{font:600 12px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 15px var(--font);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.check{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.note{margin:8px 0 0;color:var(--muted);font-size:14px}
+.btn{min-height:50px;padding:0 24px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--font);cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:none;min-height:40px;font-size:14px;color:var(--muted)}
+.col{width:min(100%,560px);width:min(100%,560px,calc(100dvh - 280px));min-width:min(100%,290px);margin:0 auto}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:8px}
+.target{display:flex;align-items:baseline;gap:10px;min-height:58px}
+.target b{font:800 56px/1 var(--font);letter-spacing:-.03em}
+.target b.t-r,.t-r{color:var(--red)}
+.tcol{font:600 13px var(--font);color:var(--muted)}
+.clock{text-align:right}
+.clock b{display:block;font:700 34px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.clock span{display:block;margin-top:6px;font:500 12px var(--mono);color:var(--muted)}
+.bar{height:4px;background:var(--soft);margin-bottom:10px}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.stage{position:relative}
+.board{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:1px;aspect-ratio:1;border:2px solid var(--ink);background:var(--line);container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cell{appearance:none;border:0;border-radius:0;margin:0;padding:0;background:var(--surface);color:var(--ink);font-family:var(--font);font-weight:600;font-size:calc(100cqw / var(--n,5) * .5);line-height:1;cursor:pointer;touch-action:manipulation}
+.cell.red{color:var(--red)}
+.cell:active{background:var(--soft)}
+@media (hover:hover){.cell:hover{background:var(--soft)}}
+.cell.done{cursor:default}.cell.dim{opacity:.16}
+.cell.bad{background:color-mix(in srgb,var(--red) 32%,var(--surface))}
+.cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:color-mix(in srgb,var(--surface) 72%,transparent)}
+.cd{font:800 clamp(80px,26vw,140px)/1 var(--font);margin:0;color:var(--accent)}
+.abort{display:block;margin:10px auto 0}
+.today{margin:12px 0 0;text-align:center;font:500 13px var(--mono);color:var(--muted)}
+</style>
+<style>
+.acct{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.acct .note{margin:0;flex:1 1 180px}
+.acct-n{font-weight:600;word-break:break-word}
+#acct-play .acct{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+#acct-stats{padding:10px 14px}
+</style>
+<div class="panel" id="import" hidden>
+  <p id="import-q" style="margin:0 0 10px"></p>
+  <div class="actions"><button type="button" class="btn pri" id="import-yes">Добавить в аккаунт</button><button type="button" class="btn" id="import-no">Не нужно</button></div>
+</div>
+<main>
+<section id="v-play" class="view">
+  <div class="panel" id="setup">
+    <div id="acct-play"></div>
+    <div class="field"><span class="lbl">Размер</span><div class="seg" id="seg-n"></div></div>
+    <div class="field"><span class="lbl">Порядок</span><div class="seg" id="seg-mode"></div></div>
+    <label class="check" for="dim"><input type="checkbox" id="dim"> Затемнять найденные числа</label>
+    <p class="note" id="cfgnote"></p>
+  </div>
+  <div class="col" id="col">
+    <div class="hud" id="hud" hidden>
+      <div class="target"><b id="target">1</b><span class="tcol" id="tcol"></span></div>
+      <div class="clock"><b id="timer">0,00</b><span id="meta"></span></div>
+    </div>
+    <div class="bar" id="bar-wrap" hidden><i id="bar"></i></div>
+    <div class="stage">
+      <div class="board" id="board" role="group" aria-label="Таблица с числами"></div>
+      <div class="cover" id="cover">
+        <button type="button" class="btn pri" id="start">Старт</button>
+        <p class="cd" id="cd" hidden aria-live="assertive"></p>
+      </div>
+    </div>
+    <button type="button" class="btn ghost abort" id="abort" hidden>Прервать</button>
+  </div>
+  <p class="today" id="today"></p>
+
+  <style>
+  .r-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .chip{display:inline-block;padding:4px 12px;border-radius:99px;font:700 13px var(--font);border:1px solid currentColor;white-space:nowrap}
+  .chip.top{background:var(--good);border-color:var(--good);color:var(--surface)}
+  .chip.good{color:var(--good)}.chip.mid{color:var(--warn)}.chip.low{color:var(--muted)}
+  .r-time{font:700 clamp(48px,15vw,76px)/1 var(--mono);letter-spacing:-.04em;margin:10px 0 0;font-variant-numeric:tabular-nums}
+  dl.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px;margin:16px 0}
+  dl.kv dt{font:600 12px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  dl.kv dd{margin:2px 0 0;font:700 21px var(--mono);font-variant-numeric:tabular-nums}
+  @media (min-width:520px){dl.kv{grid-template-columns:repeat(4,1fr)}}
+  .splits{display:flex;align-items:flex-end;gap:2px;height:84px;border-bottom:1px solid var(--ink);margin-top:6px}
+  .splits i{flex:1;min-height:2px;background:var(--accent);opacity:.85}
+  .splits i.stall{background:var(--warn);opacity:1}
+  .cap{display:flex;justify-content:space-between;margin:6px 0 16px;font:500 12px var(--mono);color:var(--muted)}
+  .advice{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+  .advice li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);font-size:15px}
+  .advice li.good{border-color:var(--good)}.advice li.warn{border-color:var(--warn)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1 1 140px}
+  </style>
+  <div class="panel" id="result" hidden>
+    <div class="r-head"><span class="chip" id="r-grade"></span><span class="lbl" id="r-cfg"></span></div>
+    <p class="r-time" id="r-time"></p>
+    <dl class="kv" id="r-kv"></dl>
+    <span class="lbl">Время на каждое число</span>
+    <div class="splits" id="r-splits" role="img" aria-label="Столбики времени на каждое число"></div>
+    <div class="cap"><span>первое число</span><span>последнее</span></div>
+    <p class="note" style="margin:-10px 0 16px">Оранжевым отмечены долгие паузы.</p>
+    <span class="lbl">Что показала попытка</span>
+    <ul class="advice" id="r-advice" style="margin-top:8px"></ul>
+    <div class="actions"><button type="button" class="btn pri" id="again">Ещё раз</button><button type="button" class="btn" id="to-setup">Настройки</button></div>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0 0}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg)}
+.tile b{display:block;font:700 24px/1.2 var(--mono);font-variant-numeric:tabular-nums;margin-top:2px}
+.tile small{display:block;font-size:12px;color:var(--muted)}
+.view h2{font-size:17px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+#chart{width:100%}
+#chart svg{display:block;max-width:100%}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--muted);font:500 11px var(--mono)}
+.best{stroke:var(--good);stroke-width:1.5;stroke-dasharray:5 4}.bestl{fill:var(--good);font:700 11px var(--mono)}
+.raw{fill:none;stroke:var(--line);stroke-width:1.5}.avg{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.pt{fill:var(--muted)}.pt.e{fill:var(--red)}.last{fill:var(--accent);stroke:var(--surface);stroke-width:2}.lastl{fill:var(--ink);font:700 12px var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--muted)}
+.legend .l-e::before{background:var(--red)}.legend .l-a::before{border-radius:0;height:3px;width:16px;vertical-align:middle;background:var(--accent)}
+.heat{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;max-width:380px;aspect-ratio:1;container-type:inline-size}
+.hc{display:grid;place-items:center;background:var(--soft);font:600 max(10px,calc(100cqw / var(--n) * .26)) var(--mono)}
+.scale{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted);max-width:380px}
+.scale i{flex:1;height:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%,var(--surface)),color-mix(in srgb,var(--accent) 86%,var(--surface)))}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.hist .d{color:var(--muted)}.hist .t{font:700 15px var(--mono);font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);margin:0 0 12px}
+.danger{color:var(--red)}
+</style>
+<section id="v-stats" class="view" hidden>
+  <div class="panel" id="acct-stats" hidden></div>
+  <div class="panel">
+    <div class="field"><span class="lbl">Размер</span><div class="seg" id="st-n"></div></div>
+    <div class="field" style="margin-bottom:0"><span class="lbl">Порядок</span><div class="seg" id="st-mode"></div></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <div id="st-empty" class="panel" hidden>
+    <p class="empty">В этом режиме пока нет попыток. После первой появятся время, график, карта медленных зон и рекомендации.</p>
+    <button type="button" class="btn pri" id="go-play">К тренировке</button>
+  </div>
+  <div id="st-body">
+    <div class="panel"><h2>Рекомендации</h2><ul class="advice" id="st-advice" style="margin:0"></ul></div>
+    <div class="panel"><h2>Время по попыткам</h2><div id="chart"></div>
+      <div class="legend"><span>попытка</span><span class="l-e">с ошибками</span><span class="l-a">среднее за 5</span></div></div>
+    <div class="panel"><h2>Где ты ищешь медленнее</h2>
+      <div id="heat"></div>
+      <div class="scale"><span>быстро</span><i></i><span>медленно</span></div>
+      <p class="note" id="heat-note"></p></div>
+    <div class="panel"><h2>История</h2><ul class="hist" id="hist"></ul>
+      <button type="button" class="btn ghost" id="more" hidden>Показать ещё</button></div>
+  </div>
+  <div class="panel" id="reset-box">
+    <button type="button" class="btn ghost" id="reset">Сбросить всю статистику</button>
+    <div id="reset-ask" hidden><p class="danger" style="margin:0 0 10px">Удалить все попытки во всех режимах? Это нельзя отменить.</p>
+      <div class="actions"><button type="button" class="btn" id="reset-yes">Да, удалить</button><button type="button" class="btn" id="reset-no">Отмена</button></div></div>
+  </div>
+</section>
+
+<style>
+.help p,.help li{max-width:65ch}.help h2{margin-top:0}
+.help ul{padding-left:20px;margin:8px 0 0}.help li{margin-bottom:6px}
+.help .scroll{overflow-x:auto}
+.help table{border-collapse:collapse;width:100%;font:500 14px var(--mono);font-variant-numeric:tabular-nums}
+.help th,.help td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.help th{font:600 12px var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+</style>
+<section id="v-help" class="view help" hidden>
+  <div class="panel"><h2>Что это</h2>
+    <p>Квадрат с числами вперемешку. Нужно по порядку находить и нажимать числа, чем быстрее, тем лучше. Упражнение тренирует скорость зрительного поиска и устойчивость внимания. Насколько навык переносится на другие задачи, исследования показывают неоднозначно, так что относись к нему как к разминке для внимания, а не как к лекарству.</p></div>
+  <div class="panel"><h2>Как смотреть на таблицу</h2>
+    <ul>
+      <li>Держи взгляд в центре и ищи числа периферическим зрением. Метаться глазами по клеткам медленнее.</li>
+      <li>Не проговаривай числа про себя, просто узнавай их.</li>
+      <li>Если не нашёл число сразу, не зацикливайся на нём, расфокусируй взгляд и охвати таблицу целиком.</li>
+      <li>Точность важнее скорости. Ошибка сбивает ритм сильнее, чем лишняя секунда поиска.</li>
+    </ul></div>
+  <div class="panel"><h2>Режимы</h2>
+    <ul>
+      <li><b>Классика.</b> Числа по возрастанию от 1 до последнего.</li>
+      <li><b>Обратный.</b> Числа по убыванию. Сложнее привычного счёта вперёд.</li>
+      <li><b>Горбов.</b> Чёрные числа по возрастанию, красные по убыванию, строго по очереди: чёрное 1, красное последнее, чёрное 2 и так далее. Требует ещё и переключения внимания, поэтому занимает примерно вдвое больше времени.</li>
+    </ul></div>
+  <div class="panel"><h2>Ориентиры по времени</h2>
+    <p>Классика, секунды. Это приблизительные ориентиры для взрослого, а не медицинская норма. На телефоне и на компьютере с мышью время может отличаться, сравнивай себя прежде всего с собой.</p>
+    <div class="scroll"><table id="norms"></table></div>
+    <p class="note">Обратный порядок: время примерно на 15% больше. Горбов: примерно в 1,8 раза больше.</p></div>
+  <div class="panel"><h2>Как заниматься</h2>
+    <ul>
+      <li>3–5 таблиц за подход, один подход в день, 5–10 минут.</li>
+      <li>Начни с 5×5 в классике. Когда три попытки подряд проходят на «хорошо» и выше, усложняй.</li>
+      <li>Если время растёт, а ошибки множатся, остановись: внимание устало.</li>
+      <li>Регулярность важнее длительности. Лучше по 5 минут каждый день, чем час раз в неделю.</li>
+    </ul></div>
+</section>
+</main>
+<p class="today" id="sync" style="margin-top:4px"></p>
+<div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;max-width:90vw;z-index:9" hidden></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var LS='schulte.v1';
+var SIZES=[3,4,5,6,7];
+var MODES={classic:{label:'Классика',k:1},reverse:{label:'Обратный',k:1.15},gorbov:{label:'Горбов',k:1.8}};
+var MODE_KEYS=Object.keys(MODES);
+
+/* ---------- утилиты ---------- */
+function plural(n,f){var a=Math.abs(n)%100,b=a%10;return a>10&&a<20?f[2]:b>1&&b<5?f[1]:b===1?f[0]:f[2]}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function median(a){if(!a.length)return 0;var b=a.slice().sort(function(x,y){return x-y}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function sd(a){if(a.length<2)return 0;var m=mean(a);return Math.sqrt(mean(a.map(function(x){return (x-m)*(x-m)})))}
+function dec(x,d){return x.toFixed(d).replace('.',',')}
+function fmt(ms){if(ms>=60000){var m=Math.floor(ms/60000),s=(ms%60000)/1000;return m+':'+(s<10?'0':'')+dec(s,1)}return dec(ms/1000,2)}
+function fmtSec(ms){return dec(ms/1000,1)+' с'}
+function dayKey(x){var d=new Date(x);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function toast(t){var el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){el.hidden=true},3200)}
+
+/* ---------- хранение ---------- */
+function valid(s){
+  return !!s&&typeof s==='object'&&SIZES.indexOf(s.n)>=0&&MODE_KEYS.indexOf(s.mode)>=0&&
+    isFinite(s.ms)&&s.ms>0&&isFinite(s.err)&&isFinite(s.ts)&&typeof s.id==='string'&&/^[a-z0-9]+$/.test(s.id)&&
+    Array.isArray(s.t)&&s.t.length===s.n*s.n&&s.t.every(isFinite)&&
+    Array.isArray(s.p)&&s.p.length===s.t.length&&s.p.every(function(v){return isFinite(v)&&v>=0&&v<s.n*s.n});
+}
+function load(key){
+  var st={sessions:[],cfg:{n:5,mode:'classic',dim:false}};
+  try{
+    var r=JSON.parse(localStorage.getItem(key)||'null');
+    if(r&&Array.isArray(r.sessions))st.sessions=r.sessions.filter(valid);
+    if(r&&r.cfg){if(SIZES.indexOf(r.cfg.n)>=0)st.cfg.n=r.cfg.n;if(MODE_KEYS.indexOf(r.cfg.mode)>=0)st.cfg.mode=r.cfg.mode;st.cfg.dim=!!r.cfg.dim}
+  }catch(e){}
+  return st;
+}
+var LSKEY=LS,store=load(LSKEY);
+function save(){try{if(store.sessions.length>1000)store.sessions=store.sessions.slice(-1000);localStorage.setItem(LSKEY,JSON.stringify(store))}catch(e){}}
+function ofCfg(c){return store.sessions.filter(function(s){return s.n===c.n&&s.mode===c.mode}).sort(function(a,b){return a.ts-b.ts})}
+
+/* ---------- правила игры и оценки ---------- */
+function seqOf(n,mode){
+  var N=n*n,seq=[],i;
+  if(mode==='gorbov'){var b=Math.ceil(N/2),r=N-b;for(i=0;i<N;i++)seq.push(i%2===0?{num:i/2+1,c:'b'}:{num:r-(i-1)/2,c:'r'})}
+  else for(i=0;i<N;i++)seq.push({num:mode==='reverse'?N-i:i+1,c:'b'});
+  return seq;
+}
+function itemsOf(n,mode){
+  var N=n*n,items=[],i;
+  if(mode==='gorbov'){var b=Math.ceil(N/2),r=N-b;for(i=1;i<=b;i++)items.push({num:i,c:'b'});for(i=1;i<=r;i++)items.push({num:i,c:'r'})}
+  else for(i=1;i<=N;i++)items.push({num:i,c:'b'});
+  return shuffle(items);
+}
+function norm(n,mode){var N=n*n,top=(0.55+0.018*N)*N*MODES[mode].k;return{top:top,good:top*1.4,mid:top*1.8}}
+function grade(s){
+  var nm=norm(s.n,s.mode),sec=s.ms/1000;
+  if(sec<=nm.top)return{k:'top',t:'Отлично'};
+  if(sec<=nm.good)return{k:'good',t:'Хорошо'};
+  if(sec<=nm.mid)return{k:'mid',t:'Средне'};
+  return{k:'low',t:'Есть куда расти'};
+}
+function best(list){var c=list.filter(function(x){return x.err===0}),p=c.length?c:list;return p.reduce(function(a,b){return b.ms<a.ms?b:a})}
+function splitsOf(s){return s.t.map(function(x,i){return x-(i?s.t[i-1]:0)})}
+function labelOf(seq,i){var q=seq[i];return q.c==='r'?'красное '+q.num:(seq.some(function(z){return z.c==='r'})?'чёрное ':'')+q.num}
+function note(n,mode){
+  var N=n*n,nm=norm(n,mode),what=mode==='classic'?'Числа от 1 до '+N+' по возрастанию.':mode==='reverse'?'Числа от '+N+' до 1 по убыванию.':
+    'Чёрные от 1 до '+Math.ceil(N/2)+' по возрастанию и красные от '+Math.floor(N/2)+' до 1 по убыванию, строго по очереди.';
+  return what+' Ориентир «отлично»: до '+Math.round(nm.top)+' с.';
+}
+function streak(){
+  var set={};store.sessions.forEach(function(s){set[dayKey(s.ts)]=1});
+  var d=new Date();if(!set[dayKey(d)])d.setDate(d.getDate()-1);
+  var n=0;while(set[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n;
+}
+function levelUp(list){
+  var l=list.slice(-3);if(l.length<3)return null;
+  var ok=l.every(function(s){var k=grade(s).k;return k==='top'||k==='good'});
+  if(!ok||l.reduce(function(a,s){return a+s.err},0)>2)return null;
+  var n=l[2].n,mode=l[2].mode,nx;
+  if(n<7)nx='таблицу '+(n+1)+'×'+(n+1);else if(mode==='classic')nx='обратный порядок';else if(mode==='reverse')nx='таблицу Горбова';else return null;
+  return{k:'good',t:'Три попытки подряд на уровне «хорошо» и выше. Пора усложнить: попробуй '+nx+'.'};
+}
+
+/* ---------- рекомендации после попытки ---------- */
+function advise(s,prior){
+  var out=[],d=splitsOf(s),N=d.length,g=grade(s),nm=norm(s.n,s.mode),seq=seqOf(s.n,s.mode);
+  if(!prior.length)out.push({k:'info',t:'Первая попытка в этом режиме. Следующие будут сравниваться с ней.'});
+  else{
+    var pb=best(prior);
+    if(best(prior.concat([s]))===s){
+      var diff=pb.ms-s.ms;
+      out.push({k:'good',t:diff>0?'Новый рекорд, на '+fmtSec(diff)+' быстрее прежнего.':'Первый результат без ошибок, он становится рекордом.'});
+    }else if(s.err>0&&s.ms<pb.ms)out.push({k:'info',t:'Время быстрее рекорда, но '+s.err+' '+plural(s.err,['ошибка','ошибки','ошибок'])+' не дают засчитать его.'});
+    else out.push({k:'info',t:'До рекорда '+fmtSec(s.ms-pb.ms)+'.'});
+  }
+  if(s.err===0)out.push(g.k==='top'||g.k==='good'?{k:'good',t:'Без ошибок. Можно повышать темп.'}:{k:'good',t:'Без ошибок. Скорость придёт, держи точность.'});
+  else if(s.err<=2)out.push({k:'warn',t:s.err+' '+plural(s.err,['ошибка','ошибки','ошибок'])+'. Не гони: точность важнее скорости, ошибка сбивает ритм.'});
+  else out.push({k:'warn',t:'Много ошибок ('+s.err+'). Снизь темп примерно на 10–15% и сверяй число перед нажатием.'});
+  if(g.k==='mid'||g.k==='low')out.push({k:'info',t:'Ориентир на «хорошо»: до '+Math.round(nm.good)+' с. Сейчас '+dec(s.ms/1000,1)+' с.'});
+  var rest=d.slice(1),med=median(rest),i;
+  if(rest.length>=4){
+    var stalls=[];
+    for(i=1;i<N;i++)if(d[i]>3*med&&d[i]>2000)stalls.push(i);
+    stalls.sort(function(a,b){return d[b]-d[a]});
+    if(stalls.length){
+      var lost=stalls.reduce(function(a,j){return a+d[j]-med},0);
+      out.push({k:'warn',t:'Дольше всего искал '+labelOf(seq,stalls[0])+' ('+fmtSec(d[stalls[0]])+')'+(stalls.length>1?' и ещё '+(stalls.length-1)+' '+plural(stalls.length-1,['число','числа','чисел']):'')+'. Такие паузы отняли около '+fmtSec(lost)+'. Не зацикливайся на одном числе: расфокусируй взгляд и охвати таблицу целиком.'});
+    }
+    if(d[0]>2.5*med&&d[0]>1500)out.push({k:'info',t:'Первое число искал '+fmtSec(d[0])+', это дольше остальных. Перед стартом выдохни и мягко удерживай взгляд в центре.'});
+    var cv=sd(rest)/mean(rest);
+    if(cv>0.75&&!stalls.length)out.push({k:'info',t:'Ритм неровный: время на числа сильно скачет. Постарайся держать одинаковый темп.'});
+    if(N>=9){
+      var third=Math.max(3,Math.floor(N/3)),a=mean(d.slice(1,1+third)),c=mean(d.slice(-third));
+      if(c>1.3*a)out.push({k:'warn',t:'К концу ты замедлился: последние числа ищутся примерно на '+Math.round((c/a-1)*100)+'% дольше первых. Похоже на усталость внимания, попробуй короче серии или паузу между таблицами.'});
+    }
+  }
+  var lu=levelUp(prior.concat([s]));if(lu)out.push(lu);
+  var today=store.sessions.filter(function(x){return dayKey(x.ts)===dayKey(Date.now())}).length;
+  if(today>=8)out.push({k:'warn',t:'Сегодня уже '+today+' '+plural(today,['таблица','таблицы','таблиц'])+'. После этого внимание обычно падает, лучше остановиться до завтра.'});
+  return out.slice(0,6);
+}
+
+/* ---------- карта медленных зон ---------- */
+function heat(list,n){
+  var sum=[],cnt=[],i;for(i=0;i<n*n;i++){sum.push(0);cnt.push(0)}
+  list.forEach(function(s){if(s.n!==n)return;for(var j=1;j<s.p.length;j++){sum[s.p[j]]+=s.t[j]-s.t[j-1];cnt[s.p[j]]++}});
+  return sum.map(function(v,k){return cnt[k]?v/cnt[k]:null});
+}
+function asym(h,n){
+  var g={l:[],r:[],t:[],b:[],o:[],i:[]},mid=(n-1)/2;
+  h.forEach(function(v,k){if(v==null)return;var r=Math.floor(k/n),c=k%n;
+    if(c<mid)g.l.push(v);else if(c>mid)g.r.push(v);
+    if(r<mid)g.t.push(v);else if(r>mid)g.b.push(v);
+    if(r===0||c===0||r===n-1||c===n-1)g.o.push(v);else g.i.push(v)});
+  var cand=[],M=function(a){return mean(a)};
+  function add(slowA,fastA,txt){if(slowA.length&&fastA.length){var p=M(slowA)/M(fastA)-1;if(p>=0.18)cand.push({p:p,t:txt(Math.round(p*100))})}}
+  add(g.l,g.r,function(p){return 'В левой половине таблицы числа находятся на '+p+'% медленнее, чем в правой. Перед стартом сознательно оглядывай левый край, взгляд держи в центре.'});
+  add(g.r,g.l,function(p){return 'В правой половине таблицы числа находятся на '+p+'% медленнее, чем в левой. Перед стартом сознательно оглядывай правый край, взгляд держи в центре.'});
+  add(g.t,g.b,function(p){return 'В верхней половине таблицы числа находятся на '+p+'% медленнее, чем в нижней. Следи, чтобы взгляд не уезжал вниз.'});
+  add(g.b,g.t,function(p){return 'В нижней половине таблицы числа находятся на '+p+'% медленнее, чем в верхней. Следи, чтобы взгляд не уезжал вверх.'});
+  add(g.o,g.i,function(p){return 'В крайних клетках числа находятся на '+p+'% медленнее, чем в центре. Держи взгляд в центре и старайся видеть углы периферийным зрением.'});
+  cand.sort(function(a,b){return b.p-a.p});
+  return cand.length?{k:'info',t:cand[0].t}:null;
+}
+
+/* ---------- рекомендации по статистике ---------- */
+function statsAdvice(list){
+  var out=[],n=list.length;
+  if(n<3)out.push({k:'info',t:'Для выводов нужно хотя бы 3 попытки в этом режиме, сейчас '+n+'. Пройди ещё '+(3-n)+'.'});
+  else{
+    var ms=list.map(function(s){return s.ms});
+    if(n>=6){
+      var rec=median(ms.slice(-5)),prev=median(ms.slice(-10,-5)),ch=(rec-prev)/prev;
+      if(ch<=-0.05)out.push({k:'good',t:'Последние 5 попыток быстрее предыдущих на '+Math.round(-ch*100)+'%. Тренировки работают.'});
+      else if(ch>=0.08)out.push({k:'warn',t:'Последние 5 попыток медленнее предыдущих на '+Math.round(ch*100)+'%. Обычно это усталость или спешка. Сделай день отдыха и пройди 2–3 таблицы в спокойном темпе.'});
+      else out.push({k:'info',t:'Результат держится на одном уровне (±5%). Если застрял, на пару тренировок смени размер или порядок, потом вернись.'});
+    }
+    var e5=mean(list.slice(-5).map(function(s){return s.err}));
+    if(e5>=1)out.push({k:'warn',t:'В среднем '+dec(e5,1)+' '+plural(Math.round(e5),['ошибка','ошибки','ошибок'])+' за попытку. Сначала сведи их к нулю, скорость вернётся быстрее, чем кажется.'});
+    var lu=levelUp(list);if(lu)out.push(lu);
+    if(n>=4){var a=asym(heat(list,list[0].n),list[0].n);if(a)out.push(a)}
+  }
+  var last=store.sessions.reduce(function(a,s){return Math.max(a,s.ts)},0);
+  var days=Math.floor((dayKey(Date.now())>dayKey(last)?(new Date(new Date().setHours(0,0,0,0))-new Date(new Date(last).setHours(0,0,0,0)))/864e5:0));
+  if(days>=3)out.push({k:'info',t:'Перерыв '+days+' '+plural(days,['день','дня','дней'])+'. Первые таблицы после паузы бывают медленнее, это нормально.'});
+  var st=streak();
+  if(st>=3)out.push({k:'good',t:'Серия: '+st+' '+plural(st,['день','дня','дней'])+' подряд. Регулярность важнее длительности.'});
+  else if(n>=3){
+    var wk={},now=Date.now();store.sessions.forEach(function(s){if(now-s.ts<7*864e5)wk[dayKey(s.ts)]=1});
+    var dn=Object.keys(wk).length;
+    if(dn<3)out.push({k:'info',t:'За последнюю неделю ты занимался в '+dn+' '+plural(dn,['день','дня','дней'])+'. Короткие ежедневные подходы по 3–5 таблиц дают больше, чем редкие длинные.'});
+  }
+  return out.slice(0,5);
+}
+
+/* ---------- состояние игры ---------- */
+var G={state:'idle',items:[],seq:[],step:0,t0:0,splits:[],pos:[],err:0,raf:0,cd:0,n:5,mode:'classic'};
+
+function renderBoard(items){
+  var n=store.cfg.n,N=n*n,h='',i,it;
+  $('#board').style.setProperty('--n',n);
+  for(i=0;i<N;i++){
+    it=items?items[i]:null;
+    h+='<button type="button" class="cell'+(it&&it.c==='r'?' red':'')+'" data-i="'+i+'"'+(it?' aria-label="'+(it.c==='r'?'красное ':'')+it.num+'"':' tabindex="-1" aria-hidden="true"')+'>'+(it?it.num:'')+'</button>';
+  }
+  $('#board').innerHTML=h;
+}
+function setState(st){
+  G.state=st;
+  var idle=st==='idle',cnt=st==='count',run=st==='run',done=st==='done';
+  $('#setup').hidden=!idle;$('#col').hidden=done;$('#hud').hidden=idle;$('#bar-wrap').hidden=idle;
+  $('#cover').hidden=run;$('#start').hidden=!idle;$('#cd').hidden=!cnt;$('#abort').hidden=!(cnt||run);$('#result').hidden=!done;
+  $('#today').hidden=!idle;
+}
+function updateHud(){
+  var N=G.seq.length,t=G.seq[Math.min(G.step,N-1)],tg=$('#target');
+  tg.textContent=t.num;tg.className=t.c==='r'?'t-r':'';
+  $('#tcol').textContent=G.mode==='gorbov'?(t.c==='r'?'красное':'чёрное'):'';
+  $('#meta').textContent=G.step+' из '+N+' · ошибок '+G.err;
+  $('#bar').style.width=(G.step/N*100)+'%';
+}
+function tick(){$('#timer').textContent=fmt(performance.now()-G.t0);G.raf=requestAnimationFrame(tick)}
+function start(){
+  if(G.state==='count'||G.state==='run')return;
+  G.n=store.cfg.n;G.mode=store.cfg.mode;
+  G.items=itemsOf(G.n,G.mode);G.seq=seqOf(G.n,G.mode);G.step=0;G.splits=[];G.pos=[];G.err=0;
+  renderBoard(null);setState('count');updateHud();$('#timer').textContent='0,00';
+  var c=3;$('#cd').textContent=c;
+  G.cd=setInterval(function(){c--;if(c<=0){clearInterval(G.cd);begin()}else $('#cd').textContent=c},700);
+}
+function begin(){
+  renderBoard(G.items);setState('run');updateHud();
+  G.t0=performance.now();G.raf=requestAnimationFrame(tick);
+}
+function abort(msg){
+  clearInterval(G.cd);cancelAnimationFrame(G.raf);
+  if(G.state==='count'||G.state==='run'){setState('idle');renderBoard(null);refreshSetup();if(msg)toast(msg)}
+}
+function tap(i,el){
+  if(G.state!=='run'||el.classList.contains('done'))return;
+  var it=G.items[i],want=G.seq[G.step];
+  if(it.num===want.num&&it.c===want.c){
+    G.splits.push(performance.now()-G.t0);G.pos.push(i);G.step++;
+    el.classList.add('done');if(store.cfg.dim)el.classList.add('dim');
+    if(G.step>=G.seq.length)finish();else updateHud();
+  }else{
+    G.err++;el.classList.add('bad');setTimeout(function(){el.classList.remove('bad')},260);
+    try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}
+    updateHud();
+  }
+}
+function finish(){
+  cancelAnimationFrame(G.raf);
+  var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),n:G.n,mode:G.mode,
+    ms:Math.round(G.splits[G.splits.length-1]),err:G.err,t:G.splits.map(Math.round),p:G.pos.slice()};
+  var prior=ofCfg(s);
+  store.sessions.push(s);save();cloudPush(s);
+  setState('done');showResult(s,prior);
+  window.scrollTo(0,0);
+}
+
+function showResult(s,prior){
+  var g=grade(s),all=prior.concat([s]),N=s.t.length,d=splitsOf(s),seq=seqOf(s.n,s.mode);
+  $('#r-grade').className='chip '+g.k;$('#r-grade').textContent=g.t;
+  $('#r-cfg').textContent=s.n+'×'+s.n+' · '+MODES[s.mode].label;
+  $('#r-time').textContent=fmt(s.ms);
+  $('#r-kv').innerHTML=
+    '<div><dt>Ошибки</dt><dd>'+s.err+'</dd></div>'+
+    '<div><dt>На число</dt><dd>'+dec(s.ms/1000/N,2)+' с</dd></div>'+
+    '<div><dt>Рекорд</dt><dd>'+fmt(best(all).ms)+'</dd></div>'+
+    '<div><dt>Среднее за 5</dt><dd>'+fmt(mean(all.slice(-5).map(function(x){return x.ms})))+'</dd></div>';
+  var mx=Math.max.apply(null,d),med=median(d.slice(1));
+  $('#r-splits').innerHTML=d.map(function(v,i){
+    var stall=i>0&&v>3*med&&v>2000;
+    return '<i'+(stall?' class="stall"':'')+' style="height:'+Math.max(2,v/mx*100)+'%" title="'+labelOf(seq,i)+': '+fmtSec(v)+'"></i>';
+  }).join('');
+  $('#r-advice').innerHTML=advise(s,prior).map(function(a){return '<li class="'+a.k+'">'+a.t+'</li>'}).join('');
+}
+
+/* ---------- настройки ---------- */
+function seg(el,items,get,set){
+  function paint(){el.innerHTML=items.map(function(p){return '<button type="button" data-v="'+p[0]+'" aria-pressed="'+(String(p[0])===String(get()))+'">'+p[1]+'</button>'}).join('')}
+  el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;set(b.dataset.v);paint()});
+  paint();return paint;
+}
+var sizeItems=SIZES.map(function(n){return[n,n+'×'+n]});
+var modeItems=MODE_KEYS.map(function(k){return[k,MODES[k].label]});
+function refreshSetup(){
+  $('#cfgnote').textContent=note(store.cfg.n,store.cfg.mode);
+  var today=store.sessions.filter(function(s){return dayKey(s.ts)===dayKey(Date.now())}).length,l=ofCfg(store.cfg);
+  $('#today').textContent='Сегодня: '+today+' '+plural(today,['таблица','таблицы','таблиц'])+(l.length?' · рекорд '+fmt(best(l).ms):'');
+  if(G.state==='idle')renderBoard(null);
+}
+seg($('#seg-n'),sizeItems,function(){return store.cfg.n},function(v){store.cfg.n=+v;save();refreshSetup()});
+seg($('#seg-mode'),modeItems,function(){return store.cfg.mode},function(v){store.cfg.mode=v;save();refreshSetup()});
+$('#dim').checked=store.cfg.dim;
+$('#dim').addEventListener('change',function(e){store.cfg.dim=e.target.checked;save()});
+
+$('#board').addEventListener('pointerdown',function(e){var c=e.target.closest('.cell');if(!c||G.state!=='run')return;e.preventDefault();tap(+c.dataset.i,c)});
+$('#board').addEventListener('click',function(e){if(e.detail!==0)return;var c=e.target.closest('.cell');if(c&&G.state==='run')tap(+c.dataset.i,c)});
+$('#start').addEventListener('click',start);
+$('#again').addEventListener('click',start);
+$('#abort').addEventListener('click',function(){abort()});
+$('#to-setup').addEventListener('click',function(){setState('idle');renderBoard(null);refreshSetup()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&(G.state==='run'||G.state==='count'))abort('Попытка прервана: вкладка была скрыта.')});
+
+/* ---------- вкладки ---------- */
+function go(name){
+  if(G.state==='run'||G.state==='count')abort();
+  ['play','stats','help'].forEach(function(v){$('#v-'+v).hidden=v!==name});
+  document.querySelectorAll('.tabs button').forEach(function(b){if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(name==='stats')renderStats();
+  window.scrollTo(0,0);
+}
+document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.view)});
+$('#go-play').addEventListener('click',function(){go('play')});
+
+/* ---------- статистика ---------- */
+var SC={n:store.cfg.n,mode:store.cfg.mode},histLimit=12;
+var paintN=seg($('#st-n'),sizeItems,function(){return SC.n},function(v){SC.n=+v;histLimit=12;renderStats()});
+var paintM=seg($('#st-mode'),modeItems,function(){return SC.mode},function(v){SC.mode=v;histLimit=12;renderStats()});
+
+function drawChart(list){
+  var el=$('#chart'),data=list.slice(-30);
+  if(!data.length){el.innerHTML='';return}
+  var W=Math.max(280,el.clientWidth||320),H=190,L=40,R=14,T=22,B=24,i;
+  var ys=data.map(function(s){return s.ms/1000}),bst=best(list).ms/1000;
+  var lo=Math.min(Math.min.apply(null,ys),bst),hi=Math.max.apply(null,ys),pad=(hi-lo)*0.15||2;
+  lo=Math.max(0,lo-pad);hi=hi+pad;
+  var dd=hi-lo<6?1:0;
+  function X(k){return data.length===1?L+(W-L-R)/2:L+(W-L-R)*k/(data.length-1)}
+  function Y(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))}
+  var g='';
+  for(i=0;i<3;i++){var v=lo+(hi-lo)*i/2;g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tick" x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+dec(v,dd)+'</text>'}
+  g+='<line class="best" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(bst)+'" y2="'+Y(bst)+'"/><text class="bestl" x="'+(L+4)+'" y="'+(Y(bst)-5)+'">рекорд '+dec(bst,1)+'</text>';
+  if(data.length>1)g+='<polyline class="raw" points="'+ys.map(function(y,k){return X(k)+','+Y(y)}).join(' ')+'"/>';
+  var avg=ys.map(function(y,k){return mean(ys.slice(Math.max(0,k-4),k+1))});
+  if(data.length>2)g+='<polyline class="avg" points="'+avg.map(function(y,k){return X(k)+','+Y(y)}).join(' ')+'"/>';
+  data.forEach(function(s,k){if(k<data.length-1)g+='<circle class="pt'+(s.err>0?' e':'')+'" cx="'+X(k)+'" cy="'+Y(ys[k])+'" r="3.5"/>'});
+  var lk=data.length-1;
+  g+='<circle class="last" cx="'+X(lk)+'" cy="'+Y(ys[lk])+'" r="6"/><text class="lastl" x="'+Math.min(X(lk),W-R-14)+'" y="'+(Y(ys[lk])-11)+'" text-anchor="middle">'+dec(ys[lk],1)+'</text>';
+  function dt(s){return new Date(s.ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})}
+  g+='<text class="tick" x="'+L+'" y="'+(H-6)+'">'+dt(data[0])+'</text>';
+  if(data.length>1)g+='<text class="tick" x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+dt(data[lk])+'</text>';
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="График времени прохождения в секундах">'+g+'</svg>';
+}
+function renderStats(){
+  paintN();paintM();
+  var list=ofCfg(SC),has=list.length>0;
+  $('#st-empty').hidden=has;$('#st-body').hidden=!has;
+  var st=streak();
+  var tiles=[['Попыток',String(list.length),''],
+    ['Рекорд',has?fmt(best(list).ms):'нет',has?(list.some(function(s){return s.err===0})?'без ошибок':'пока с ошибками'):''],
+    ['Среднее за 5',has?fmt(mean(list.slice(-5).map(function(s){return s.ms}))):'нет',''],
+    ['Серия',st+' '+plural(st,['день','дня','дней']),'все режимы']];
+  $('#tiles').innerHTML=tiles.map(function(t){return '<div class="tile"><span class="lbl">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join('');
+  if(!has)return;
+  $('#st-advice').innerHTML=statsAdvice(list).map(function(a){return '<li class="'+a.k+'">'+a.t+'</li>'}).join('');
+  drawChart(list);
+  var h=heat(list,SC.n),vals=h.filter(function(v){return v!=null}),ov=mean(vals);
+  $('#heat').innerHTML='<div class="heat" style="--n:'+SC.n+'">'+h.map(function(v){
+    if(v==null)return '<div class="hc"></div>';
+    var p=Math.round(Math.max(0,Math.min(1,(v/ov-0.75)/0.6))*80+6);
+    return '<div class="hc" style="background:color-mix(in srgb,var(--accent) '+p+'%,var(--surface));color:'+(p>50?'var(--accent-ink)':'var(--ink)')+'">'+dec(v/1000,1)+'</div>';
+  }).join('')+'</div>';
+  $('#heat-note').textContent='Среднее время в секундах, за которое ты находил число, стоящее в этой клетке. Данные точнее после 5–10 попыток (сейчас '+list.length+'). Первое число каждой попытки не учитывается.';
+  var rows=list.slice().reverse();
+  $('#hist').innerHTML=rows.slice(0,histLimit).map(function(s){
+    var g=grade(s);
+    return '<li><span class="d">'+new Date(s.ts).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(s.err?' · ошибок '+s.err:'')+'</span><span class="chip '+g.k+'">'+g.t+'</span><span class="t">'+fmt(s.ms)+'</span></li>';
+  }).join('');
+  $('#more').hidden=rows.length<=histLimit;
+}
+$('#more').addEventListener('click',function(){histLimit+=12;renderStats()});
+window.addEventListener('resize',function(){if(!$('#v-stats').hidden){var l=ofCfg(SC);if(l.length)drawChart(l)}});
+
+$('#reset').addEventListener('click',function(){$('#reset').hidden=true;$('#reset-ask').hidden=false});
+$('#reset-no').addEventListener('click',function(){$('#reset').hidden=false;$('#reset-ask').hidden=true});
+$('#reset-yes').addEventListener('click',function(){
+  var ids=store.sessions.map(function(s){return s.id});
+  store.sessions=[];save();cloudWipe(ids);
+  $('#reset').hidden=false;$('#reset-ask').hidden=true;renderStats();refreshSetup();toast('Статистика удалена.');
+});
+
+/* ---------- справка ---------- */
+(function(){
+  var h='<tr><th>Размер</th><th>Отлично</th><th>Хорошо</th><th>Средне</th></tr>';
+  SIZES.forEach(function(n){var x=norm(n,'classic');h+='<tr><td>'+n+'×'+n+'</td><td>до '+Math.round(x.top)+'</td><td>до '+Math.round(x.good)+'</td><td>до '+Math.round(x.mid)+'</td></tr>'});
+  $('#norms').innerHTML=h;
+})();
+
+/* ---------- вход через Google и хранение в Firebase ---------- */
+/* Вставь сюда настройки веб-приложения из консоли Firebase (Project settings → Your apps). */
+var FIREBASE_CONFIG={
+  apiKey:"AIzaSyCOHd66SLYy5jzAEtW-rLYDhIf9DLfG6cg",
+  authDomain:"schulte-93588.firebaseapp.com",
+  databaseURL:"https://schulte-93588-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"schulte-93588",
+  appId:"1:52355431585:web:d82f291ee8248ef73984e0"
+};
+var fb=null,fbUser=null,ref=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toArr(x){if(Array.isArray(x))return x;if(!x||typeof x!=='object')return[];return Object.keys(x).sort(function(a,b){return a-b}).map(function(k){return x[k]})}
+function fromRemote(v){if(!v)return null;var c={id:v.id,ts:v.ts,n:v.n,mode:v.mode,ms:v.ms,err:v.err,t:toArr(v.t),p:toArr(v.p)};return valid(c)?c:null}
+function setSync(){
+  var t;
+  if(!fb)t='Статистика хранится только в этом браузере.';
+  else if(fbUser)t='Статистика сохраняется в аккаунте '+(fbUser.displayName||fbUser.email||'Google')+' и доступна на всех твоих устройствах.';
+  else t='Статистика хранится только в этом браузере. Войди через Google, чтобы сохранять её в аккаунте.';
+  $('#sync').textContent=t;
+}
+function acctHTML(){
+  if(!fb)return '';
+  if(fbUser)return '<div class="acct"><span class="acct-n">'+esc(fbUser.displayName||fbUser.email||'Аккаунт')+'</span><button type="button" class="btn ghost" data-act="logout">Выйти</button></div>';
+  return '<div class="acct"><button type="button" class="btn" data-act="login">Войти через Google</button><span class="note">Тогда статистика будет общей на всех устройствах.</span></div>';
+}
+function renderAcct(){
+  var h=acctHTML();
+  $('#acct-play').innerHTML=h;$('#acct-play').hidden=!h;
+  $('#acct-stats').innerHTML=h;$('#acct-stats').hidden=!h;
+  setSync();
+}
+function refreshAll(){refreshSetup();if(!$('#v-stats').hidden)renderStats()}
+function sortStore(){store.sessions.sort(function(a,b){return a.ts-b.ts})}
+function cloudPush(s){
+  if(!ref)return;
+  try{ref.child(s.id).set(s).catch(function(){toast('Не удалось сохранить в аккаунт. Попытка осталась на этом устройстве.')})}catch(e){}
+}
+function cloudWipe(){if(ref){try{ref.remove().catch(function(){toast('Не удалось удалить данные из аккаунта.')})}catch(e){}}}
+
+function offerImport(uid){
+  var flag='schulte.imp.'+uid,done=false;
+  try{done=!!localStorage.getItem(flag)}catch(e){}
+  var guest=load(LS).sessions;
+  if(done||!guest.length)return;
+  $('#import-q').textContent='На этом устройстве есть '+guest.length+' '+plural(guest.length,['попытка','попытки','попыток'])+', пройденных без входа. Добавить их в твой аккаунт?';
+  $('#import').hidden=false;
+  function fin(add){
+    if(add){
+      var have={};store.sessions.forEach(function(s){have[s.id]=1});
+      guest.forEach(function(s){if(!have[s.id]){store.sessions.push(s);cloudPush(s)}});
+      sortStore();save();refreshAll();
+    }
+    try{localStorage.setItem(flag,'1')}catch(e){}
+    $('#import').hidden=true;
+  }
+  $('#import-yes').onclick=function(){fin(true)};
+  $('#import-no').onclick=function(){fin(false)};
+}
+function attach(u){
+  var r=fb.database().ref('users/'+u.uid+'/sessions');
+  ref=r;
+  r.once('value').then(function(snap){
+    if(ref!==r)return;
+    var have={},remote={};
+    store.sessions.forEach(function(s){have[s.id]=1});
+    snap.forEach(function(ch){var c=fromRemote(ch.val());if(c){remote[c.id]=1;if(!have[c.id]){store.sessions.push(c);have[c.id]=1}}});
+    sortStore();save();refreshAll();
+    store.sessions.filter(function(s){return !remote[s.id]}).slice(-300).forEach(cloudPush);
+    offerImport(u.uid);
+    r.on('child_added',function(sn){
+      if(ref!==r)return;var c=fromRemote(sn.val());
+      if(c&&!store.sessions.some(function(s){return s.id===c.id})){store.sessions.push(c);sortStore();save();refreshAll()}
+    });
+    r.on('child_removed',function(sn){
+      if(ref!==r)return;var n=store.sessions.length;
+      store.sessions=store.sessions.filter(function(s){return s.id!==sn.key});
+      if(store.sessions.length!==n){save();refreshAll()}
+    });
+  }).catch(function(){toast('Не удалось загрузить статистику из аккаунта. Проверь правила базы данных.')});
+}
+function onAuth(u){
+  if(G.state==='run'||G.state==='count')abort();
+  if(ref){ref.off();ref=null}
+  fbUser=u;
+  var cfg=store.cfg;
+  LSKEY=u?LS+'.'+u.uid:LS;
+  store=load(LSKEY);store.cfg=cfg;
+  $('#import').hidden=true;
+  renderAcct();refreshAll();
+  if(u)attach(u);
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b||!fb)return;
+  if(b.dataset.act==='logout'){fb.auth().signOut();return}
+  if(b.dataset.act==='login'){
+    var prov=new fb.auth.GoogleAuthProvider();
+    fb.auth().signInWithPopup(prov).catch(function(err){
+      var c=err&&err.code;
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')fb.auth().signInWithRedirect(prov);
+      else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')toast('Не удалось войти ('+(c||'ошибка')+'). Если открыто внутри мессенджера, открой ссылку в Chrome или Safari.');
+    });
+  }
+});
+function initCloud(){
+  if(!FIREBASE_CONFIG.apiKey||!window.firebase){renderAcct();return}
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fb=firebase;
+    renderAcct();
+    fb.auth().onAuthStateChanged(onAuth);
+  }catch(e){fb=null;renderAcct()}
+}
+
+/* ---------- старт ---------- */
+renderBoard(null);setState('idle');refreshSetup();
+initCloud();
+})();
+</script>
+</body>
+</html>
